@@ -113,6 +113,7 @@
     <string name="live_err_room_full">Room is full.</string>
     <string name="live_err_max_duration">Class duration exceeds the school maximum.</string>
     <string name="live_err_max_concurrent">The school has reached its limit of concurrent live classes.</string>
+    <string name="live_err_not_started">Your teacher hasn\'t started the class yet. You\'ll join automatically when it begins.</string>
     <string name="live_err_token_failed">Could not issue a room token.</string>
     <string name="live_err_token_expired">Token expired. Please rejoin.</string>
     <string name="live_err_participant_denied">You are not enrolled in this class.</string>

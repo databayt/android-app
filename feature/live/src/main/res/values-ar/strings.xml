@@ -113,6 +113,7 @@
     <string name="live_err_room_full">الغرفة ممتلئة.</string>
     <string name="live_err_max_duration">مدة الفصل تتجاوز الحد المسموح به في المدرسة.</string>
     <string name="live_err_max_concurrent">وصلت المدرسة إلى الحد الأقصى من الفصول المباشرة المتزامنة.</string>
+    <string name="live_err_not_started">المعلم لم يبدأ الحصة بعد. ستدخل تلقائياً عند بدايتها.</string>
     <string name="live_err_token_failed">تعذّر إصدار رمز الانضمام.</string>
     <string name="live_err_token_expired">انتهت صلاحية الرمز. يرجى إعادة الانضمام.</string>
     <string name="live_err_participant_denied">أنت غير مسجّل في هذا الفصل.</string>

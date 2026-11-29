@@ -359,6 +359,11 @@ private fun LiveRoomContent(
                 if (url != null) onOpenUrl(url) else onOpenHref("/live/${viewModel.sessionId}")
                 onClose()
             }
+            RoomPhase.Waiting -> Notice(
+                stringResource(R.string.live_err_not_started),
+                primary = stringResource(R.string.live_room_back_to_class),
+                onPrimary = { onOpenHref("/live/${viewModel.sessionId}") },
+            )
             is RoomPhase.Refused -> Notice(
                 refusal(phase.code), primary = stringResource(R.string.live_room_back_to_class),
                 onPrimary = { onOpenHref("/live/${viewModel.sessionId}") },
@@ -471,6 +476,7 @@ private fun refusal(code: String?): String = stringResource(
         "LIVE_CLASS_PROVIDER_UNAVAILABLE" -> R.string.live_err_provider_unavailable
         "LIVE_CLASS_MAX_CONCURRENT" -> R.string.live_err_max_concurrent
         "LIVE_CLASS_ROOM_FULL" -> R.string.live_err_room_full
+        "LIVE_CLASS_NOT_STARTED", "LIVE_CLASS_TOO_EARLY" -> R.string.live_err_not_started
         else -> R.string.live_err_token_failed
     },
 )

@@ -69,6 +69,8 @@ sealed interface RoomPhase {
     data object Joining : RoomPhase
     /** The join was refused; [code] is `performLiveClassJoin`'s error code. */
     data class Refused(val code: String?) : RoomPhase
+    /** The teacher hasn't opened the room yet; the join is retried until they do. */
+    data object Waiting : RoomPhase
     data object Connected : RoomPhase
     data object Reconnecting : RoomPhase
     data class Over(val why: Why) : RoomPhase
@@ -223,7 +225,13 @@ class LiveRoomViewModel @Inject constructor(
                 _state.update { it.copy(phase = RoomPhase.External(page.meetingUrl)) }
                 return@launch
             }
-            val result = runCatching { repository.join(sessionId) }.getOrNull()
+            var result = runCatching { repository.join(sessionId) }.getOrNull()
+            // Tapped Join before the teacher opened the room: wait and retry, as the web does.
+            while (result?.success != true && result?.error in WAIT_CODES) {
+                _state.update { it.copy(phase = RoomPhase.Waiting) }
+                delay(WAIT_RETRY_MS)
+                result = runCatching { repository.join(sessionId) }.getOrNull()
+            }
             val ticket = result?.data
             if (result?.success != true || ticket == null) {
                 _state.update { it.copy(phase = RoomPhase.Refused(result?.error)) }
@@ -709,7 +717,7 @@ class LiveRoomViewModel @Inject constructor(
         fun twinOf(id: String, self: LiveRoomViewModel): LiveRoomViewModel? {
             val other = owners[id]?.get()?.takeIf { it !== self } ?: return null
             return when (other.state.value.phase) {
-                RoomPhase.Joining, RoomPhase.Connected, RoomPhase.Reconnecting -> other
+                RoomPhase.Joining, RoomPhase.Waiting, RoomPhase.Connected, RoomPhase.Reconnecting -> other
                 else -> null
             }
         }
@@ -735,3 +743,7 @@ private fun silence(buffer: ByteBuffer, bytes: Int) {
     val end = minOf(start + bytes, buffer.limit())
     for (i in start until end) buffer.put(i, 0)
 }
+
+/** Join refusals that mean "not open yet" rather than "no". */
+private val WAIT_CODES = setOf("LIVE_CLASS_NOT_STARTED", "LIVE_CLASS_TOO_EARLY")
+private const val WAIT_RETRY_MS = 10_000L
