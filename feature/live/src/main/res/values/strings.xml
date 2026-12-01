@@ -195,4 +195,26 @@
     <string name="live_perm_chip_camera">Camera blocked — tap to fix</string>
     <string name="live_perm_mic_on_done">Microphone is on ✓</string>
     <string name="live_perm_camera_on_done">Camera is on ✓</string>
+    <!-- Local fallbacks for the server-supplied labels, and the load states -->
+    <string name="live_load_failed">Couldn\'t load this. Check your connection and try again.</string>
+    <string name="live_retry">Retry</string>
+    <string name="live_offline_banner">You\'re offline — showing the last saved list</string>
+    <string name="live_l_open_meeting">Open meeting</string>
+    <string name="live_l_join">Join</string>
+    <string name="live_l_view_recordings">View recordings</string>
+    <string name="live_l_cancelled">This class was cancelled</string>
+    <string name="live_l_hours">{n} hours</string>
+    <string name="live_l_minutes">{n} minutes</string>
+    <string name="live_l_upcoming">Upcoming</string>
+    <string name="live_l_starts_at">Starts at {time}</string>
+    <string name="live_l_starts_in">in {value}</string>
+    <string name="live_l_enter">Enter</string>
+    <string name="live_l_live">Live now</string>
+    <string name="live_l_ended">The class has ended</string>
+    <string name="live_l_processing">The recording is being processed</string>
+    <string name="live_l_ready">The recording is ready</string>
+    <string name="live_l_failed">The recording failed</string>
+    <string name="live_l_no_recording">This class has no recording</string>
+    <string name="live_l_open_lesson">Open the lesson</string>
+    <string name="live_l_watch_recording">Watch the recording</string>
 </resources>

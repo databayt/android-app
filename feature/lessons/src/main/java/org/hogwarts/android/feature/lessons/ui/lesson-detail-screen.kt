@@ -137,7 +137,7 @@ fun LessonDetailScreen(
                             Icon(Icons.Default.AccessTime, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
                             Spacer(modifier = Modifier.width(8.dp))
                             val totalMin = lesson.activities.sumOf { it.duration }
-                            Text(text = "$totalMin min total", style = MaterialTheme.typography.bodyMedium)
+                            Text(text = stringResource(R.string.lessons_total_minutes, totalMin), style = MaterialTheme.typography.bodyMedium)
                         }
                     }
                 }

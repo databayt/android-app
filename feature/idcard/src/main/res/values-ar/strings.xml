@@ -35,4 +35,6 @@
     <string name="idcard_pdf_unauthorized">الاستخدام غير المصرح به محظور.</string>
     <string name="idcard_pdf_powered_by">مدعوم من منصة هوجورتس</string>
     <string name="idcard_share_pdf_chooser">مشاركة بطاقة الهوية PDF</string>
+    <string name="idcard_barcode_cd">الباركود</string>
+    <string name="idcard_qr_cd">رمز QR</string>
 </resources>

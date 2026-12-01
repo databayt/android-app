@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
@@ -16,7 +17,6 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -56,6 +56,8 @@ import org.hogwarts.android.feature.live.ui.components.GetStartedBand
 import org.hogwarts.android.feature.live.ui.components.GuideCard
 import org.hogwarts.android.feature.live.ui.components.LandingSessionCard
 import org.hogwarts.android.feature.live.ui.components.LandingSessionRow
+import org.hogwarts.android.feature.live.ui.components.LiveLoadFailed
+import org.hogwarts.android.feature.live.ui.components.LiveSkeleton
 import org.hogwarts.android.feature.live.ui.components.ReadinessBand
 import org.hogwarts.android.feature.live.ui.components.RowSize
 import org.hogwarts.android.feature.live.ui.components.guideCardsFor
@@ -100,19 +102,24 @@ fun LiveHomeScreen(
         ) {
             if (landing == null) {
                 item(key = "loading") {
-                    Box(Modifier.fillMaxWidth().padding(vertical = 80.dp), Alignment.Center) {
-                        if (state.isLoading) {
-                            CircularProgressIndicator()
-                        } else {
-                            Text(
-                                text = state.error.orEmpty(),
-                                style = HogwartsTheme.type.caption,
-                                color = colors.destructive,
-                            )
-                        }
+                    if (state.isLoading) {
+                        LiveSkeleton(Modifier.height(480.dp))
+                    } else {
+                        LiveLoadFailed(onRetry = viewModel::retry)
                     }
                 }
                 return@LazyColumn
+            }
+
+            if (state.isOffline) {
+                item(key = "offline") {
+                    Text(
+                        text = stringResource(R.string.live_offline_banner),
+                        style = HogwartsTheme.type.caption,
+                        color = colors.mutedForeground,
+                        modifier = Modifier.padding(start = 16.dp, end = 16.dp, bottom = 16.dp),
+                    )
+                }
             }
 
             item(key = "hero") {

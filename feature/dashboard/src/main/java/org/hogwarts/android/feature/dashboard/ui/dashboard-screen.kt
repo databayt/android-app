@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
@@ -22,13 +23,13 @@ import androidx.hilt.navigation.compose.hiltViewModel
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import org.hogwarts.android.core.designsystem.component.SkeletonScreen
 import org.hogwarts.android.core.designsystem.kit.PillButton
 import org.hogwarts.android.core.designsystem.kit.PillVariant
 import org.hogwarts.android.core.designsystem.theme.HogwartsTheme
 import org.hogwarts.android.core.data.tenant.UserRole
 import org.hogwarts.android.feature.dashboard.R
 import org.hogwarts.android.feature.dashboard.data.remote.NextActionDto
-import org.hogwarts.android.feature.dashboard.ui.components.ChartSection
 import org.hogwarts.android.feature.dashboard.ui.components.HomeBlock
 import org.hogwarts.android.feature.dashboard.ui.components.NextActionBanner
 import org.hogwarts.android.feature.dashboard.ui.components.NotificationOffBanner
@@ -46,13 +47,11 @@ import org.hogwarts.android.feature.dashboard.ui.components.TodayTimetable
  * own dashboard, 24dp apart on a 16dp gutter. The platform header and Menu
  * come from the app shell.
  *
- * The role's own dashboard is what every role client renders under its quick
- * actions, in the web's order: the chart section, then resource usage, then
- * invoice history. The charts draw the web's own deterministic placeholder
- * figures — `chart-section.tsx` carries a "TODO: Replace with real data"
- * comment — but they are a third of the page the reader sees, so the app
- * draws what the web draws. They sit outside the `sections` block because
- * they need no fetch to render.
+ * The role's own dashboard sits under the quick actions: resource usage, then
+ * invoice history, both from the `sections` fetch. The web's chart section is
+ * deliberately NOT ported: it draws invented placeholder figures
+ * (`chart-section.tsx`: "TODO: Replace with real data") and the mobile API
+ * returns no chart data, so the app never shows a number it cannot back.
  */
 @Composable
 fun DashboardScreen(
@@ -78,20 +77,22 @@ fun DashboardScreen(
         )
     }
 
-    Column(Modifier.fillMaxSize()) {
-        NotificationOffBanner(
-            status = notifState.status,
-            onOpenSettings = notifications::openSettings,
-            modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 12.dp),
-        )
-        DashboardContent(
-            state = state,
-            onOpenHref = onOpenHref,
-            onAcknowledge = viewModel::acknowledge,
-            onRefresh = viewModel::refresh,
-            modifier = Modifier.weight(1f),
-        )
-    }
+    // The "off" strip scrolls away with the page instead of pinning the top of every scroll position.
+    DashboardContent(
+        state = state,
+        onOpenHref = onOpenHref,
+        onAcknowledge = viewModel::acknowledge,
+        onRefresh = viewModel::refresh,
+        modifier = Modifier.fillMaxSize(),
+        header = {
+            if (notifState.showBanner) {
+                NotificationOffBanner(
+                    status = notifState.status,
+                    onOpenSettings = notifications::openSettings,
+                )
+            }
+        },
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -102,6 +103,7 @@ fun DashboardContent(
     onAcknowledge: (NextActionDto) -> Unit,
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
+    header: @Composable () -> Unit = {},
 ) {
     val colors = HogwartsTheme.colors
     val type = HogwartsTheme.type
@@ -118,6 +120,7 @@ fun DashboardContent(
                 .padding(horizontal = 16.dp, vertical = 24.dp),
             verticalArrangement = Arrangement.spacedBy(24.dp),
         ) {
+            header()
             // Only over content that is on screen: with no data the error block below speaks for itself.
             if (state.data != null) {
                 when (state.notice) {
@@ -133,7 +136,13 @@ fun DashboardContent(
 
             val data = state.data
             if (data == null) {
-                if (!state.isLoading && state.error != null) {
+                if (state.isLoading) {
+                    SkeletonScreen(
+                        modifier = Modifier.height(420.dp),
+                        itemCount = 4,
+                        showHeader = false,
+                    )
+                } else if (state.error != null) {
                     Column(Modifier.fillMaxWidth(), horizontalAlignment = Alignment.CenterHorizontally) {
                         Text(stringResource(R.string.dash_error), style = type.body, color = colors.mutedForeground)
                         Box(Modifier.padding(top = 12.dp)) {
@@ -158,7 +167,6 @@ fun DashboardContent(
             if (data.canViewAnalysis || state.role == UserRole.ADMIN || state.role == UserRole.DEVELOPER) {
                 AnalysisEntry(onClick = { onOpenHref("/school/analysis") })
             }
-            ChartSection(role = state.role)
             state.sections?.let { sections ->
                 RoleSections(role = state.role, resources = sections.resourceUsage, invoices = sections.invoices)
             }

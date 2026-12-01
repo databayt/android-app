@@ -155,7 +155,7 @@ fun LumosAdminReviewScreen(
             },
             dismissButton = {
                 TextButton(onClick = { rejectingVideoId = null }) {
-                    Text("Cancel")
+                    Text(stringResource(R.string.lumos_cancel))
                 }
             }
         )

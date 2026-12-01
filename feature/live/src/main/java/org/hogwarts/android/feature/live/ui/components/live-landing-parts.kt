@@ -386,10 +386,15 @@ private fun Art(session: LandingSession, modifier: Modifier) {
     } ?: Color(0xFFE5E7EB)
     Box(modifier.background(fallback)) {
         if (!session.imageUrl.isNullOrBlank()) {
+            // The subject's colour is the placeholder and the error ground, so the art fades in over
+            // it instead of popping in, and a failed load leaves the tint rather than a hole.
+            val ground = androidx.compose.ui.graphics.painter.ColorPainter(fallback)
             AsyncImage(
                 model = session.imageUrl,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
+                placeholder = ground,
+                error = ground,
                 modifier = Modifier.fillMaxSize(),
             )
         }
@@ -404,11 +409,14 @@ private fun Portrait(name: String, photoUrl: String?) {
         modifier = Modifier.size(24.dp).clip(CircleShape).background(colors.muted),
         contentAlignment = Alignment.Center,
     ) {
-        if (!photoUrl.isNullOrBlank()) {
+        val failed = androidx.compose.runtime.remember(photoUrl) { androidx.compose.runtime.mutableStateOf(false) }
+        if (!photoUrl.isNullOrBlank() && !failed.value) {
             AsyncImage(
                 model = photoUrl,
                 contentDescription = null,
                 contentScale = ContentScale.Crop,
+                placeholder = androidx.compose.ui.graphics.painter.ColorPainter(colors.muted),
+                onError = { failed.value = true },
                 modifier = Modifier.fillMaxSize(),
             )
         } else {

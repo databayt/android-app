@@ -69,7 +69,7 @@ fun BarcodeImage(
     bitmap?.let {
         Image(
             bitmap = it.asImageBitmap(),
-            contentDescription = "Barcode",
+            contentDescription = stringResource(R.string.idcard_barcode_cd),
             modifier = modifier
                 .fillMaxWidth()
                 .height(60.dp),
@@ -91,7 +91,7 @@ fun QrCodeImage(
     bitmap?.let {
         Image(
             bitmap = it.asImageBitmap(),
-            contentDescription = "QR Code",
+            contentDescription = stringResource(R.string.idcard_qr_cd),
             modifier = modifier,
             contentScale = ContentScale.Fit
         )

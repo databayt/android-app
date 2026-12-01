@@ -90,4 +90,7 @@
     <string name="lessons_resources_title">Teaching Resources</string>
     <string name="lessons_resources_all">All</string>
     <string name="lessons_resources_open_cd">Open</string>
+    <string name="lessons_total_minutes">%1$d min total</string>
+    <string name="lessons_remove_cd">Remove</string>
+    <string name="lessons_add_cd">Add</string>
 </resources>

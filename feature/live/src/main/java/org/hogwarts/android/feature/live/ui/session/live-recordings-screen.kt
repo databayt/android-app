@@ -17,7 +17,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material3.CircularProgressIndicator
+import org.hogwarts.android.feature.live.ui.components.LiveLoadFailed
+import org.hogwarts.android.feature.live.ui.components.LiveSkeleton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -64,8 +65,8 @@ fun LiveRecordingsScreen(viewModel: LiveRecordingsViewModel = hiltViewModel()) {
     val c = HogwartsTheme.colors
     Box(Modifier.fillMaxSize().background(c.background)) {
         when (val s = state) {
-            LoadState.Loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
-            is LoadState.Failed -> Text(s.message.orEmpty(), color = c.mutedForeground, modifier = Modifier.align(Alignment.Center))
+            LoadState.Loading -> LiveSkeleton(Modifier.padding(horizontal = 8.dp))
+            is LoadState.Failed -> LiveLoadFailed(onRetry = viewModel::retry, modifier = Modifier.align(Alignment.Center))
             is LoadState.Ready -> LazyColumn(
                 Modifier.fillMaxSize().navigationBarsPadding().padding(24.dp),
                 verticalArrangement = Arrangement.spacedBy(16.dp),

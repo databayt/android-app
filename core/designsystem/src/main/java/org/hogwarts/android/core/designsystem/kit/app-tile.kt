@@ -41,9 +41,12 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import org.hogwarts.android.core.designsystem.R
+import org.hogwarts.android.core.designsystem.locale.currentLocale
 import org.hogwarts.android.core.designsystem.theme.BrandColors
 import org.hogwarts.android.core.designsystem.theme.HogwartsShapes
 import org.hogwarts.android.core.designsystem.theme.HogwartsTheme
+import java.time.LocalDate
+import java.time.format.TextStyle
 
 /** Artwork in `public/tiles/` on the web, shipped here as drawables. */
 enum class TileArt(@DrawableRes val res: Int) {
@@ -114,7 +117,17 @@ fun TileFace(
         .aspectRatio(1f)
         .shadow(elevation = 3.dp, shape = HogwartsShapes.Tile, clip = false)
         .clip(HogwartsShapes.Tile)
-    if (art != null) {
+    if (art == TileArt.Schedule) {
+        // The bundled schedule picture has a weekday baked in ("Tue"), always English:
+        // draw today's date live, in the app's locale, instead.
+        val today = remember { LocalDate.now() }
+        val locale = currentLocale()
+        DateTile(
+            weekday = today.dayOfWeek.getDisplayName(TextStyle.SHORT, locale),
+            day = today.dayOfMonth.toString(),
+            modifier = modifier,
+        )
+    } else if (art != null) {
         Image(
             painter = painterResource(art.res),
             contentDescription = null,

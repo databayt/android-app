@@ -1,5 +1,7 @@
 package org.hogwarts.android.feature.lumos.ui.course
 
+import org.hogwarts.android.feature.lumos.R
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -328,7 +330,7 @@ private fun LessonCard(lesson: CoursePageLessonDto, color: String?, previewLabel
         }
         Column(Modifier.weight(1f).padding(top = 4.dp)) {
             Text(lesson.title, color = Sk.text, fontSize = 14.sp, lineHeight = 1.375.em, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            if ((lesson.duration ?: 0) > 0) Text("${lesson.duration} min", color = Sk.muted, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
+            if ((lesson.duration ?: 0) > 0) Text(stringResource(R.string.lumos_minutes_short, lesson.duration.toString()), color = Sk.muted, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
             if (lesson.isFree) Text(previewLabel, color = Sk.muted, fontSize = 12.sp, modifier = Modifier.padding(top = 2.dp))
         }
     }

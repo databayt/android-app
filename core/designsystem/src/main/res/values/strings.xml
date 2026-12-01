@@ -16,4 +16,7 @@
     <string name="wallpaper_label_farmland">Farmland</string>
     <!-- report-issue/dictionary.ts triggerText -->
     <string name="report_issue_trigger">Report an issue</string>
+    <string name="ds_close">Close</string>
+    <string name="ds_edit">Edit</string>
+    <string name="ds_search">Search</string>
 </resources>

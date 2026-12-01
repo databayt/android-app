@@ -49,6 +49,13 @@ class LiveSessionViewModel @Inject constructor(
         load()
     }
 
+    /** The error state's button: back to the skeleton, read again. */
+    fun retry() {
+        _state.value = LoadState.Loading
+        loadJob?.cancel()
+        load()
+    }
+
     private fun load() {
         loadJob = viewModelScope.launch {
             runCatching { repository.getSession(id) }
@@ -77,10 +84,21 @@ class LiveRecordingsViewModel @Inject constructor(
     private val _failed = MutableStateFlow<Set<String>>(emptySet())
     val failed: StateFlow<Set<String>> = _failed.asStateFlow()
 
-    init {
+    init { load() }
+
+    /** The error state's button: back to the skeleton, read again. */
+    fun retry() {
+        _state.value = LoadState.Loading
+        load()
+    }
+
+    private fun load() {
         viewModelScope.launch {
             _state.value = runCatching { repository.getRecordings(id) }
-                .fold({ LoadState.Ready(it) }, { LoadState.Failed(it.message) })
+                .fold({ LoadState.Ready(it) }, { error ->
+                    if (error is kotlinx.coroutines.CancellationException) throw error
+                    LoadState.Failed(error.message)
+                })
         }
     }
 

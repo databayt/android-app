@@ -271,4 +271,6 @@
         <item>Math</item><item>Science</item><item>English</item>
         <item>Arabic</item><item>History</item><item>Geography</item>
     </string-array>
+    <string name="lumos_cancel">Cancel</string>
+    <string name="lumos_minutes_short">%1$s min</string>
 </resources>

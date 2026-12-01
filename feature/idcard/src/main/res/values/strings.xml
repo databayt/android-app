@@ -35,4 +35,6 @@
     <string name="idcard_pdf_unauthorized">Unauthorized use is prohibited.</string>
     <string name="idcard_pdf_powered_by">Powered by Hogwarts Platform</string>
     <string name="idcard_share_pdf_chooser">Share ID Card PDF</string>
+    <string name="idcard_barcode_cd">Barcode</string>
+    <string name="idcard_qr_cd">QR code</string>
 </resources>

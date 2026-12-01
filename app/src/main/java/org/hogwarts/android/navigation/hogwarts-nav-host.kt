@@ -95,6 +95,8 @@ import org.hogwarts.android.feature.guardian.navigation.guardianChildTimetableSc
 import org.hogwarts.android.feature.guardian.navigation.guardianChildrenScreen
 import org.hogwarts.android.feature.guardian.navigation.guardianMessagesScreen
 import org.hogwarts.android.feature.guardian.navigation.guardianNotificationsScreen
+import org.hogwarts.android.feature.assignments.navigation.AssignmentDetail
+import org.hogwarts.android.feature.assignments.navigation.assignmentsGraph
 import org.hogwarts.android.feature.timetable.navigation.Timetable
 import org.hogwarts.android.feature.timetable.navigation.timetableGraph
 import org.hogwarts.android.feature.lumos.navigation.LumosCatalog
@@ -281,6 +283,7 @@ fun HogwartsNavHost(
         feesGraph(onOpenHref = { href -> hrefOpener.open(href) })
 
         // Timetable (web /timetable): the role's view; admin sub-pages and live rooms are web paths.
+        assignmentsGraph(onOpenAssignment = { id -> navController.navigate(AssignmentDetail(id)) })
         timetableGraph(onOpenHref = { href -> hrefOpener.open(href) })
 
         // Messages: the five-tab shell and its threads (web /messages)

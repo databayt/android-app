@@ -5,6 +5,8 @@ import org.hogwarts.android.core.data.tenant.UserRole
 import org.hogwarts.android.feature.admin.navigation.AdminAnalysis
 import org.hogwarts.android.feature.admin.navigation.AdminReadiness
 import org.hogwarts.android.feature.announcements.navigation.AnnouncementDetail
+import org.hogwarts.android.feature.assignments.navigation.AssignmentDetail
+import org.hogwarts.android.feature.assignments.navigation.AssignmentsList
 import org.hogwarts.android.feature.dashboard.navigation.Dashboard
 import org.hogwarts.android.feature.events.navigation.EventsList
 import org.hogwarts.android.feature.exams.navigation.ExamDetail
@@ -58,6 +60,8 @@ internal fun routeForHref(href: String, role: UserRole?): Any? {
             else -> null
         }
         "/readiness" -> return if (role in READINESS_ROLES) AdminReadiness else null
+        // Students read their assignments natively; staff create and grade on the web.
+        "/assignments" -> return if (role == UserRole.STUDENT) AssignmentsList else null
         "/parents" -> return if (role == UserRole.GUARDIAN) GuardianChildren else null
     }
     nestedRoute(path, role)?.let { return it }
@@ -103,6 +107,7 @@ private fun nestedRoute(path: String, role: UserRole?): Any? {
     return when (section) {
         "announcements" -> if (page !in ANNOUNCEMENT_WEB_PAGES) AnnouncementDetail(page) else null
         "library" -> if (page == "books") LibraryBooks() else null
+        "assignments" -> if (role == UserRole.STUDENT && page !in ASSIGNMENT_WEB_PAGES) AssignmentDetail(page) else null
         "live" -> if (page !in LIVE_WEB_PAGES) LiveSession(page) else null
         "exams" -> when (page) {
             "upcoming" -> ExamsUpcoming
@@ -116,6 +121,9 @@ private fun nestedRoute(path: String, role: UserRole?): Any? {
 
 /** /live tools without a native mirror (staff surfaces); any other segment is a class id. */
 private val LIVE_WEB_PAGES = setOf("dashboard", "schedule", "settings", "network-test")
+
+/** /assignments writer pages that stay on the web; any other segment is an assignment id. */
+private val ASSIGNMENT_WEB_PAGES = setOf("add")
 
 /** Writer pages under /announcements that stay on the web. */
 private val ANNOUNCEMENT_WEB_PAGES = setOf("add", "templates", "archived", "settings", "config")

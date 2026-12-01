@@ -145,7 +145,7 @@ fun LessonPlanFormScreen(
                     IconButton(onClick = { viewModel.removeObjective(index) }) {
                         Icon(
                             Icons.Default.Close,
-                            contentDescription = "Remove",
+                            contentDescription = stringResource(R.string.lessons_remove_cd),
                             tint = MaterialTheme.colorScheme.error
                         )
                     }
@@ -184,7 +184,7 @@ fun LessonPlanFormScreen(
                         IconButton(onClick = { viewModel.removeActivity(index) }) {
                             Icon(
                                 Icons.Default.Delete,
-                                contentDescription = "Remove",
+                                contentDescription = stringResource(R.string.lessons_remove_cd),
                                 tint = MaterialTheme.colorScheme.error
                             )
                         }
@@ -225,7 +225,7 @@ fun LessonPlanFormScreen(
                         IconButton(onClick = { viewModel.removeResource(index) }) {
                             Icon(
                                 Icons.Default.Delete,
-                                contentDescription = "Remove",
+                                contentDescription = stringResource(R.string.lessons_remove_cd),
                                 tint = MaterialTheme.colorScheme.error
                             )
                         }
@@ -309,7 +309,7 @@ private fun AddObjectiveRow(onAdd: (String) -> Unit) {
                 text = ""
             }
         ) {
-            Icon(Icons.Default.Add, contentDescription = "Add", tint = MaterialTheme.colorScheme.primary)
+            Icon(Icons.Default.Add, contentDescription = stringResource(R.string.lessons_add_cd), tint = MaterialTheme.colorScheme.primary)
         }
     }
 }

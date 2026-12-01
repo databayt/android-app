@@ -20,6 +20,8 @@ data class LiveHomeUiState(
     /** The web's landing for this reader; null until the first load lands. */
     val landing: LiveLanding? = null,
     val error: String? = null,
+    /** The list on screen is the last good one, because the latest read failed. */
+    val isOffline: Boolean = false,
 )
 
 /**
@@ -37,7 +39,21 @@ class LiveHomeViewModel @Inject constructor(
 
     private var loadJob: Job? = null
 
-    init { load() }
+    init {
+        // The last good landing shows at once (and stays if the network is down), then the read replaces it.
+        viewModelScope.launch {
+            val cached = runCatching { repository.getCachedLanding() }.getOrNull()
+            if (cached != null) _uiState.update { if (it.landing == null) it.copy(landing = cached, isLoading = false) else it }
+        }
+        load()
+    }
+
+    /** The error state's button: back to the skeleton, read again. */
+    fun retry() {
+        _uiState.update { it.copy(isLoading = true, error = null) }
+        loadJob?.cancel()
+        load()
+    }
 
     /** Pull to refresh: the spinner shows, a read in flight is replaced. */
     fun refresh() {
@@ -60,13 +76,13 @@ class LiveHomeViewModel @Inject constructor(
             try {
                 val landing = repository.getLanding()
                 _uiState.update {
-                    it.copy(isLoading = false, isRefreshing = false, landing = landing, error = null)
+                    it.copy(isLoading = false, isRefreshing = false, landing = landing, error = null, isOffline = false)
                 }
             } catch (error: Exception) {
                 if (error is kotlinx.coroutines.CancellationException) throw error
                 Timber.w(error, "Live landing failed to load")
                 _uiState.update {
-                    it.copy(isLoading = false, isRefreshing = false, error = error.message)
+                    it.copy(isLoading = false, isRefreshing = false, error = error.message, isOffline = it.landing != null)
                 }
             }
         }

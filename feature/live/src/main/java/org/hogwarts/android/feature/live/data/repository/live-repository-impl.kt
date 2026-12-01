@@ -8,10 +8,18 @@ import javax.inject.Inject
 
 class LiveRepositoryImpl @Inject constructor(
     private val api: LiveApi,
+    private val landingCache: LandingCache? = null,
 ) : LiveRepository {
 
-    override suspend fun getLanding(): LiveLanding =
-        api.getLanding(lang = Locale.getDefault().language).toDomain()
+    private fun lang(): String = Locale.getDefault().language
+
+    override suspend fun getLanding(): LiveLanding {
+        val response = api.getLanding(lang = lang())
+        landingCache?.write(lang(), response)
+        return response.toDomain()
+    }
+
+    override suspend fun getCachedLanding(): LiveLanding? = landingCache?.read(lang())?.toDomain()
 
     override suspend fun getRecordings(sessionId: String): List<LiveRecording> =
         api.getRecordings(sessionId).data.map { it.toDomain() }

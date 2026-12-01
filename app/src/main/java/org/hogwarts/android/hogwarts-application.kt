@@ -14,6 +14,8 @@ import androidx.work.Configuration
 import coil.ImageLoader
 import coil.ImageLoaderFactory
 import coil.decode.SvgDecoder
+import coil.disk.DiskCache
+import coil.memory.MemoryCache
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.first
@@ -51,6 +53,19 @@ class HogwartsApplication : Application(), Configuration.Provider, ImageLoaderFa
     override fun newImageLoader(): ImageLoader =
         ImageLoader.Builder(this)
             .components { add(SvgDecoder.Factory()) }
+            // Images fade in instead of popping in.
+            .crossfade(true)
+            .crossfade(200)
+            // ~20% of the app's memory for decoded bitmaps, 100 MB on disk for the rest.
+            .memoryCache { MemoryCache.Builder(this).maxSizePercent(0.20).build() }
+            .diskCache {
+                DiskCache.Builder()
+                    .directory(cacheDir.resolve("image_cache"))
+                    .maxSizeBytes(100L * 1024 * 1024)
+                    .build()
+            }
+            // Honour the CDN's Cache-Control so unchanged art is not re-downloaded.
+            .respectCacheHeaders(true)
             .build()
 
     override fun onCreate() {

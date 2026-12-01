@@ -16,9 +16,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
+import androidx.annotation.StringRes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -48,6 +48,8 @@ import org.hogwarts.android.feature.live.R
 import org.hogwarts.android.feature.live.data.remote.dto.LinkDto
 import org.hogwarts.android.feature.live.data.remote.dto.SessionPageDto
 import org.hogwarts.android.feature.live.ui.RefreshWhileResumed
+import org.hogwarts.android.feature.live.ui.components.LiveLoadFailed
+import org.hogwarts.android.feature.live.ui.components.LiveSkeleton
 import java.text.SimpleDateFormat
 import java.time.Instant
 import java.util.Date
@@ -72,8 +74,8 @@ fun LiveSessionScreen(
     RefreshWhileResumed(viewModel::refreshQuietly)
     Box(Modifier.fillMaxSize().background(c.background)) {
         when (val s = state) {
-            LoadState.Loading -> CircularProgressIndicator(Modifier.align(Alignment.Center))
-            is LoadState.Failed -> Text(s.message.orEmpty(), color = c.mutedForeground, modifier = Modifier.align(Alignment.Center).padding(24.dp))
+            LoadState.Loading -> LiveSkeleton(Modifier.padding(horizontal = 8.dp))
+            is LoadState.Failed -> LiveLoadFailed(onRetry = viewModel::retry, modifier = Modifier.align(Alignment.Center))
             is LoadState.Ready -> SessionPage(s.value, viewModel.zone, onOpenHref, onOpenUrl)
         }
     }
@@ -149,13 +151,13 @@ private fun SessionPage(
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (p.canJoin && p.canEnd) {
                 if (p.isExternal) {
-                    p.meetingUrl?.let { url -> SolidButton(l["open_meeting"].orEmpty(), null) { onOpenUrl(url) } }
+                    p.meetingUrl?.let { url -> SolidButton(l.label("open_meeting", R.string.live_l_open_meeting), null) { onOpenUrl(url) } }
                 } else {
-                    SolidButton(l["join"].orEmpty(), null) { onOpenHref("/live/${p.id}/room") }
+                    SolidButton(l.label("join", R.string.live_l_join), null) { onOpenHref("/live/${p.id}/room") }
                 }
             }
             if (p.status == "ended") {
-                OutlineButton(l["view_recordings"].orEmpty(), null) { onOpenHref("/live/${p.id}/recordings") }
+                OutlineButton(l.label("view_recordings", R.string.live_l_view_recordings), null) { onOpenHref("/live/${p.id}/recordings") }
             }
         }
 
@@ -230,15 +232,15 @@ private fun SessionState(
     }
     when (p.status) {
         "cancelled", "failed" -> Banner(Tone.Muted, LucideIcons.Clock) {
-            Text(l["cancelled"].orEmpty(), color = c.foreground, fontWeight = FontWeight.Medium)
+            Text(l.label("cancelled", R.string.live_l_cancelled), color = c.foreground, fontWeight = FontWeight.Medium)
         }
         "scheduled" -> {
             var now by remember { mutableLongStateOf(System.currentTimeMillis()) }
             LaunchedEffect(Unit) { while (true) { delay(30_000); now = System.currentTimeMillis() } }
             val start = remember(p.scheduledStart) { Instant.parse(p.scheduledStart).toEpochMilli() }
             val diffMin = ((start - now) / 60_000.0).roundToInt().coerceAtLeast(0)
-            val countdown = if (diffMin >= 120) l["hours"].orEmpty().replace("{n}", (diffMin / 60.0).roundToInt().toString())
-            else l["minutes"].orEmpty().replace("{n}", diffMin.toString())
+            val countdown = if (diffMin >= 120) l.label("hours", R.string.live_l_hours).replace("{n}", (diffMin / 60.0).roundToInt().toString())
+            else l.label("minutes", R.string.live_l_minutes).replace("{n}", diffMin.toString())
             val soon = diffMin <= 10
             // On the SCHOOL's clock, like the timetable and the header above. The phone's own zone
             // put this line an hour ahead of the timetable for a teacher in Bahrain — two clocks on
@@ -249,37 +251,42 @@ private fun SessionState(
                     .format(Date(start))
             }
             Banner(if (soon) Tone.Primary else Tone.Muted, LucideIcons.Clock) {
-                Text(l["upcoming"].orEmpty(), color = c.foreground, fontWeight = FontWeight.Medium)
+                Text(l.label("upcoming", R.string.live_l_upcoming), color = c.foreground, fontWeight = FontWeight.Medium)
                 Text(
-                    l["starts_at"].orEmpty().replace("{time}", time) +
-                        if (start > now) " · " + l["starts_in"].orEmpty().replace("{value}", countdown) else "",
+                    l.label("starts_at", R.string.live_l_starts_at).replace("{time}", time) +
+                        if (start > now) " · " + l.label("starts_in", R.string.live_l_starts_in).replace("{value}", countdown) else "",
                     color = c.mutedForeground, fontSize = 14.sp,
                 )
-                if (soon && join != null) SolidButton(l["enter"].orEmpty(), LucideIcons.Video, onClick = join)
+                if (soon && join != null) SolidButton(l.label("enter", R.string.live_l_enter), LucideIcons.Video, onClick = join)
             }
         }
         "live" -> Banner(Tone.Live, LucideIcons.Radio) {
-            Text(l["live"].orEmpty(), color = c.foreground, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
-            if (join != null) SolidButton(l["enter"].orEmpty(), LucideIcons.Video, height = 40.dp, onClick = join)
+            Text(l.label("live", R.string.live_l_live), color = c.foreground, fontSize = 16.sp, fontWeight = FontWeight.SemiBold)
+            if (join != null) SolidButton(l.label("enter", R.string.live_l_enter), LucideIcons.Video, height = 40.dp, onClick = join)
         }
         else -> Banner(Tone.Muted, LiveIcons.Film) {
-            Text(l["ended"].orEmpty(), color = c.foreground, fontWeight = FontWeight.Medium)
+            Text(l.label("ended", R.string.live_l_ended), color = c.foreground, fontWeight = FontWeight.Medium)
             val line = when (p.recording) {
-                "processing" -> l["processing"]
-                "ready" -> l["ready"]
-                "failed" -> l["failed"]
-                else -> l["no_recording"]
-            }.orEmpty()
+                "processing" -> l.label("processing", R.string.live_l_processing)
+                "ready" -> l.label("ready", R.string.live_l_ready)
+                "failed" -> l.label("failed", R.string.live_l_failed)
+                else -> l.label("no_recording", R.string.live_l_no_recording)
+            }
             Text(line, color = if (p.recording == "ready") c.foreground else c.mutedForeground, fontSize = 14.sp)
             if (p.recording == "ready") {
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    p.lessonPath?.let { path -> SolidButton(l["open_lesson"].orEmpty(), LucideIcons.Video) { onOpenHref(path) } }
-                    OutlineButton(l["watch_recording"].orEmpty(), LucideIcons.Video) { onOpenHref("/live/${p.id}/recordings") }
+                    p.lessonPath?.let { path -> SolidButton(l.label("open_lesson", R.string.live_l_open_lesson), LucideIcons.Video) { onOpenHref(path) } }
+                    OutlineButton(l.label("watch_recording", R.string.live_l_watch_recording), LucideIcons.Video) { onOpenHref("/live/${p.id}/recordings") }
                 }
             }
         }
     }
 }
+
+/** A server-dictionary label, or the app's own wording when the server sent none (or a blank). */
+@Composable
+private fun Map<String, String>.label(key: String, @StringRes fallback: Int): String =
+    this[key]?.takeIf { it.isNotBlank() } ?: stringResource(fallback)
 
 private enum class Tone { Muted, Primary, Live }
 

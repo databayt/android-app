@@ -423,7 +423,7 @@ private fun AppleLargeTitleScaffoldBackPreview() {
                 IconButton(onClick = {}) {
                     Icon(
                         imageVector = HogwartsIcons.Edit,
-                        contentDescription = "Edit",
+                        contentDescription = stringResource(R.string.ds_edit),
                         tint = MaterialTheme.colorScheme.primary
                     )
                 }
@@ -451,7 +451,7 @@ private fun AppleLargeTitleScaffoldPreviewContent() {
             IconButton(onClick = {}) {
                 Icon(
                     imageVector = HogwartsIcons.Search,
-                    contentDescription = "Search",
+                    contentDescription = stringResource(R.string.ds_search),
                     tint = MaterialTheme.colorScheme.primary
                 )
             }
@@ -481,7 +481,7 @@ private fun AppleLargeTitleScaffoldPreviewContent() {
                     )
                     Spacer(modifier = Modifier.width(AppleSpacing.Compact))
                     Text(
-                        text = "Search",
+                        text = stringResource(R.string.ds_search),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurfaceVariant
                     )

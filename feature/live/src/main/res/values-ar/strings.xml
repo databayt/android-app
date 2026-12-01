@@ -195,4 +195,26 @@
     <string name="live_perm_chip_camera">الكاميرا ممنوعة — اضغط للحل</string>
     <string name="live_perm_mic_on_done">تم تشغيل المايك ✓</string>
     <string name="live_perm_camera_on_done">تم تشغيل الكاميرا ✓</string>
+    <!-- Local fallbacks for the server-supplied labels, and the load states -->
+    <string name="live_load_failed">تعذّر التحميل. تأكد من الاتصال وحاول مرة أخرى.</string>
+    <string name="live_retry">إعادة المحاولة</string>
+    <string name="live_offline_banner">أنت غير متصل — تظهر آخر قائمة محفوظة</string>
+    <string name="live_l_open_meeting">فتح الاجتماع</string>
+    <string name="live_l_join">انضمام</string>
+    <string name="live_l_view_recordings">عرض التسجيلات</string>
+    <string name="live_l_cancelled">أُلغيت هذه الحصة</string>
+    <string name="live_l_hours">{n} ساعات</string>
+    <string name="live_l_minutes">{n} دقيقة</string>
+    <string name="live_l_upcoming">قادمة</string>
+    <string name="live_l_starts_at">تبدأ الساعة {time}</string>
+    <string name="live_l_starts_in">بعد {value}</string>
+    <string name="live_l_enter">دخول</string>
+    <string name="live_l_live">مباشر الآن</string>
+    <string name="live_l_ended">انتهت الحصة</string>
+    <string name="live_l_processing">التسجيل قيد المعالجة</string>
+    <string name="live_l_ready">التسجيل جاهز</string>
+    <string name="live_l_failed">فشل التسجيل</string>
+    <string name="live_l_no_recording">لا يوجد تسجيل لهذه الحصة</string>
+    <string name="live_l_open_lesson">فتح الدرس</string>
+    <string name="live_l_watch_recording">مشاهدة التسجيل</string>
 </resources>

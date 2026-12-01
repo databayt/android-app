@@ -2,19 +2,16 @@ package org.hogwarts.android.feature.dashboard.ui.components
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -24,8 +21,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.max
 import androidx.compose.ui.unit.dp
 import org.hogwarts.android.core.data.tenant.UserRole
 import org.hogwarts.android.core.designsystem.kit.BadgeVariant
@@ -46,13 +41,11 @@ import kotlin.math.roundToInt
  * `resource-usage-section.tsx` then `invoice-history-section.tsx`, each a
  * heading over a bordered table.
  *
- * `chart-section.tsx`, which precedes them on the web, is rendered by the
- * screen itself rather than here — it draws static figures and must not
- * disappear with a failed `sections` fetch.
+ * `chart-section.tsx`, which precedes them on the web, is not ported: it draws
+ * invented placeholder figures and the API has no chart data.
  *
- * Both tables scroll sideways inside their border, as the web's
- * `overflow-x-auto` containers do, rather than reflowing into cards — the
- * columns stay the web's columns at 390dp.
+ * Both tables fit the phone's width — columns share the row by weight and
+ * their text wraps — so no column is ever cut off at the screen edge.
  */
 @Composable
 fun RoleSections(
@@ -77,14 +70,15 @@ fun RoleSections(
 // Resource usage — `billingsdk/detailed-usage-table.tsx`
 // ---------------------------------------------------------------------------
 
-private val RESOURCE_COL = 180.dp
-private val NUMBER_COL = 128.dp
-private val USAGE_COL = 168.dp
+// Column weights: the row always fits the screen, long text wraps.
+private const val RESOURCE_COL = 1.5f
+private const val NUMBER_COL = 1f
+private const val USAGE_COL = 1.6f
 
 @Composable
 private fun ResourceUsageTable(resources: List<ResourceUsageDto>) {
     val number = tableNumberFormat()
-    TableFrame(width = RESOURCE_COL + NUMBER_COL * 2 + USAGE_COL) {
+    TableFrame {
         TableHeaderRow {
             HeadCell(stringResource(R.string.dash_table_resource), RESOURCE_COL)
             HeadCell(stringResource(R.string.dash_table_used), NUMBER_COL, TextAlign.End)
@@ -108,7 +102,7 @@ private fun ResourceUsageTable(resources: List<ResourceUsageDto>) {
                     align = TextAlign.End,
                     color = HogwartsTheme.colors.mutedForeground,
                 )
-                Box(Modifier.width(USAGE_COL).padding(horizontal = 12.dp, vertical = 12.dp)) {
+                Box(Modifier.weight(USAGE_COL).padding(horizontal = CELL_PAD, vertical = 12.dp)) {
                     UsageBar(percent)
                 }
             }
@@ -157,16 +151,16 @@ private fun UsageBar(percent: Double) {
 // Invoice history — `billingsdk/invoice-history.tsx`
 // ---------------------------------------------------------------------------
 
-private val DATE_COL = 120.dp
-private val DESC_COL = 200.dp
-private val AMOUNT_COL = 104.dp
-private val STATUS_COL = 96.dp
-private val ACTION_COL = 72.dp
+private const val DATE_COL = 1.2f
+private const val DESC_COL = 1.6f
+private const val AMOUNT_COL = 1.1f
+private const val STATUS_COL = 1.1f
+private const val ACTION_COL = 0.5f
 
 @Composable
 private fun InvoiceHistoryTable(invoices: List<InvoiceDto>) {
     val invoiceWord = stringResource(R.string.dash_invoice_word)
-    TableFrame(width = DATE_COL + DESC_COL + AMOUNT_COL + STATUS_COL + ACTION_COL) {
+    TableFrame {
         TableHeaderRow {
             HeadCell(stringResource(R.string.dash_invoice_date), DATE_COL)
             HeadCell(stringResource(R.string.dash_invoice_description), DESC_COL)
@@ -193,7 +187,7 @@ private fun InvoiceHistoryTable(invoices: List<InvoiceDto>) {
                     emphasis = true,
                 )
                 Box(
-                    Modifier.width(STATUS_COL).padding(horizontal = 12.dp, vertical = 12.dp),
+                    Modifier.weight(STATUS_COL).padding(horizontal = CELL_PAD, vertical = 12.dp),
                     contentAlignment = Alignment.CenterEnd,
                 ) {
                     StatusBadge(invoice.status)
@@ -203,7 +197,7 @@ private fun InvoiceHistoryTable(invoices: List<InvoiceDto>) {
                 // it. Kept as the column's placeholder rather than made to look
                 // like a working action.
                 Box(
-                    Modifier.width(ACTION_COL).padding(horizontal = 12.dp, vertical = 12.dp),
+                    Modifier.weight(ACTION_COL).padding(horizontal = CELL_PAD, vertical = 12.dp),
                     contentAlignment = Alignment.CenterEnd,
                 ) {
                     Text("⤓", style = HogwartsTheme.type.body, color = HogwartsTheme.colors.mutedForeground)
@@ -279,38 +273,28 @@ private fun StatusBadge(status: String) = when (status.lowercase()) {
 // Table chrome — `ui/table.tsx` inside `rounded-md border overflow-x-auto`
 // ---------------------------------------------------------------------------
 
-/**
- * `rounded-md border` around an `overflow-x-auto` table. The columns keep the
- * web's widths and the frame scrolls sideways; at 390dp both tables are wider
- * than the phone, which is exactly the web's behaviour there.
- */
+private val CELL_PAD = 8.dp
+
+/** `rounded-md border` around the table; the columns share its width, so nothing scrolls or clips. */
 @Composable
-private fun TableFrame(width: Dp, content: @Composable () -> Unit) {
+private fun TableFrame(content: @Composable () -> Unit) {
     val colors = HogwartsTheme.colors
-    BoxWithConstraints(
+    Column(
         Modifier
             .fillMaxWidth()
             .clip(HogwartsShapes.Md)
             .border(1.dp, colors.border, HogwartsShapes.Md),
-    ) {
-        // `w-full` on the table, `overflow-x-auto` on the frame: the columns
-        // keep their widths and the frame scrolls when they do not fit, and
-        // the table stretches when there is room to spare.
-        val table = max(width, maxWidth)
-        Column(Modifier.horizontalScroll(rememberScrollState())) {
-            Column(Modifier.width(table)) { content() }
-        }
-    }
+    ) { content() }
 }
 
 @Composable
-private fun TableHeaderRow(cells: @Composable () -> Unit) {
+private fun TableHeaderRow(cells: @Composable RowScope.() -> Unit) {
     Row(Modifier.height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) { cells() }
     Rule()
 }
 
 @Composable
-private fun TableRow(cells: @Composable () -> Unit) {
+private fun TableRow(cells: @Composable RowScope.() -> Unit) {
     Row(Modifier.height(IntrinsicSize.Min), verticalAlignment = Alignment.CenterVertically) { cells() }
     Rule()
 }
@@ -321,21 +305,22 @@ private fun Rule() {
 }
 
 @Composable
-private fun HeadCell(label: String, width: Dp, align: TextAlign = TextAlign.Start) {
+private fun RowScope.HeadCell(label: String, weight: Float, align: TextAlign = TextAlign.Start) {
     Text(
         label,
         style = HogwartsTheme.type.caption,
         color = HogwartsTheme.colors.mutedForeground,
         textAlign = align,
-        maxLines = 1,
-        modifier = Modifier.width(width).padding(horizontal = 12.dp, vertical = 12.dp),
+        maxLines = 2,
+        overflow = TextOverflow.Ellipsis,
+        modifier = Modifier.weight(weight).padding(horizontal = CELL_PAD, vertical = 12.dp),
     )
 }
 
 @Composable
-private fun BodyCell(
+private fun RowScope.BodyCell(
     text: String,
-    width: Dp,
+    weight: Float,
     align: TextAlign = TextAlign.Start,
     emphasis: Boolean = false,
     color: Color = HogwartsTheme.colors.foreground,
@@ -345,9 +330,9 @@ private fun BodyCell(
         style = if (emphasis) HogwartsTheme.type.bodyMedium else HogwartsTheme.type.body,
         color = color,
         textAlign = align,
-        maxLines = 1,
+        maxLines = 3,
         overflow = TextOverflow.Ellipsis,
-        modifier = Modifier.width(width).padding(horizontal = 12.dp, vertical = 12.dp),
+        modifier = Modifier.weight(weight).padding(horizontal = CELL_PAD, vertical = 12.dp),
     )
 }
 

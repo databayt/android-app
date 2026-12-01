@@ -82,8 +82,8 @@ android {
         applicationId = "org.hogwarts.android"
         minSdk = 26
         targetSdk = 36
-        versionCode = 21
-        versionName = "1.4.0"
+        versionCode = 22
+        versionName = "1.4.1"
 
         // x86 is emulator-only; shipping arm only shrinks the APK a lot.
         ndk { abiFilters += listOf("arm64-v8a", "armeabi-v7a") }
@@ -331,6 +331,7 @@ dependencies {
     implementation(project(":feature:grades"))
     implementation(project(":feature:fees"))
     implementation(project(":feature:timetable"))
+    implementation(project(":feature:assignments"))
     implementation(project(":feature:messaging"))
     implementation(project(":feature:settings"))
     implementation(project(":feature:exams"))

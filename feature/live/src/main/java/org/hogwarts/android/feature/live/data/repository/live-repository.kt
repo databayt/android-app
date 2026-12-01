@@ -6,6 +6,8 @@ import org.hogwarts.android.feature.live.domain.model.LiveRecording
 interface LiveRepository {
     /** The `/live` landing for the signed-in reader, in the app's language. */
     suspend fun getLanding(): LiveLanding
+    /** The last landing this reader loaded successfully (any session), or null. Defaulted for fakes. */
+    suspend fun getCachedLanding(): LiveLanding? = null
     suspend fun getRecordings(sessionId: String): List<LiveRecording>
     suspend fun getRecordingUrl(recordingId: String): String
     suspend fun getSession(id: String): org.hogwarts.android.feature.live.data.remote.dto.SessionPageDto

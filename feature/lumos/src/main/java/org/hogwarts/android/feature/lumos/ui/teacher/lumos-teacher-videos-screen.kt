@@ -117,7 +117,7 @@ fun LumosTeacherVideosScreen(
                     FilterChip(
                         selected = uiState.selectedFilter == "ALL",
                         onClick = { viewModel.setFilter("ALL") },
-                        label = { Text("All") }
+                        label = { Text(stringResource(R.string.lumos_filter_all)) }
                     )
                 }
                 item {

@@ -271,4 +271,6 @@
         <item>الرياضيات</item><item>العلوم</item><item>الإنجليزية</item>
         <item>العربية</item><item>التاريخ</item><item>الجغرافيا</item>
     </string-array>
+    <string name="lumos_cancel">إلغاء</string>
+    <string name="lumos_minutes_short">%1$s د</string>
 </resources>
