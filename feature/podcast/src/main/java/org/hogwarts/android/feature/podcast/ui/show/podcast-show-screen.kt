@@ -7,6 +7,21 @@ import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.aspectRatio
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.outlined.AddCircle
+import androidx.compose.material3.rememberModalBottomSheetState
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.DpOffset
+import org.hogwarts.android.feature.podcast.domain.model.Show
+import org.hogwarts.android.feature.podcast.ui.components.shareEpisodeText
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -32,7 +47,6 @@ import androidx.compose.material.icons.outlined.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -89,10 +103,12 @@ fun PodcastShowScreen(
             },
             onPlayLatest = viewModel::playLatest,
             onPlay = viewModel::play,
+            onShareEpisode = { episode -> shareEpisodeText(context, episode, viewModel.episodeUrl(lang, episode.id)) },
             onRetry = viewModel::load,
         )
         PodcastMiniPlayer(onOpenPlayer = onOpenPlayer, modifier = Modifier.align(Alignment.BottomCenter))
-        if (state.showNotifySheet) NotifySheet(onDone = viewModel::dismissNotifySheet)
+        val sheetShow = state.detail?.show
+        if (state.showNotifySheet && sheetShow != null) NotifySheet(sheetShow, onDone = viewModel::dismissNotifySheet)
     }
 }
 
@@ -108,6 +124,7 @@ fun PodcastShowContent(
     onShare: (title: String) -> Unit,
     onPlayLatest: () -> Unit,
     onPlay: (Episode) -> Unit,
+    onShareEpisode: (Episode) -> Unit,
     onRetry: () -> Unit,
 ) {
     val detail = state.detail
@@ -123,11 +140,11 @@ fun PodcastShowContent(
                 item {
                     Text(
                         stringResource(R.string.podcast_episodes),
-                        style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                        style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold),
                         modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp),
                     )
                 }
-                items(detail.episodes, key = { it.id }) { episode -> EpisodeRow(episode, onPlay = { onPlay(episode) }) }
+                items(detail.episodes, key = { it.id }) { episode -> EpisodeRow(episode, onPlay = { onPlay(episode) }, onShare = { onShareEpisode(episode) }, onOpenShow = null) }
             }
             TopControls(detail, onBack, onToggleFollow, onShare)
         }
@@ -138,22 +155,23 @@ fun PodcastShowContent(
 private fun ShowHeader(detail: ShowDetail, onPlayLatest: () -> Unit) {
     val show = detail.show
     val accent = PodcastFormat.accent(show.accentColor)
+    val cream = lerp(accent, Color.White, 0.90f)
     Column(
         Modifier.fillMaxWidth().background(accent).statusBarsPadding().padding(horizontal = 20.dp).padding(top = 56.dp, bottom = 20.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        PodcastCover(show.coverUrl, show.accentColor, Modifier.size(200.dp), corner = 16.dp)
+        PodcastCover(show.coverUrl, show.accentColor, Modifier.fillMaxWidth(0.5f).widthIn(max = 224.dp).aspectRatio(1f), corner = 12.dp)
         Spacer(Modifier.size(16.dp))
-        Text(show.title, style = MaterialTheme.typography.titleLarge, color = Color.White, textAlign = TextAlign.Center)
+        Text(show.title, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold), color = Color.White, textAlign = TextAlign.Center)
         Text(show.author, style = MaterialTheme.typography.bodyLarge, color = Color.White.copy(alpha = 0.75f), textAlign = TextAlign.Center)
         Spacer(Modifier.size(16.dp))
         Row(
-            Modifier.clip(RoundedCornerShape(50)).background(Color.White.copy(alpha = 0.92f)).clickable(onClick = onPlayLatest).padding(horizontal = 36.dp, vertical = 14.dp),
+            Modifier.widthIn(max = 240.dp).fillMaxWidth().clip(RoundedCornerShape(50)).background(cream).clickable(onClick = onPlayLatest).padding(horizontal = 36.dp, vertical = 14.dp),
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
+            horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
         ) {
-            Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = Color.Black)
-            Text(stringResource(R.string.podcast_latest_episode), style = MaterialTheme.typography.titleMedium, color = Color.Black)
+            Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = Ink)
+            Text(stringResource(R.string.podcast_latest_episode), style = MaterialTheme.typography.titleMedium, color = Ink)
         }
         show.description?.takeIf { it.isNotBlank() }?.let {
             Spacer(Modifier.size(16.dp))
@@ -161,69 +179,155 @@ private fun ShowHeader(detail: ShowDetail, onPlayLatest: () -> Unit) {
         }
         val meta = listOfNotNull(show.category, show.cadence, stringResource(R.string.podcast_episode_count, show.episodeCount.toString()))
         Spacer(Modifier.size(10.dp))
-        Text(meta.joinToString(" · "), style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.8f), modifier = Modifier.fillMaxWidth())
+        Text(meta.joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.8f), textAlign = TextAlign.Start, modifier = Modifier.fillMaxWidth())
     }
 }
 
 @Composable
 private fun TopControls(detail: ShowDetail, onBack: () -> Unit, onToggleFollow: () -> Unit, onShare: (String) -> Unit) {
     var menuOpen by remember { mutableStateOf(false) }
-    val chip = Color.White.copy(alpha = 0.28f)
+    val accent = PodcastFormat.accent(detail.show.accentColor)
+    val glass = lerp(accent, Color.White, 0.72f)
     Row(
         Modifier.fillMaxWidth().statusBarsPadding().padding(horizontal = 12.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        IconButton(onClick = onBack, modifier = Modifier.clip(CircleShape).background(chip)) {
-            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.podcast_back), tint = Color.White)
+        IconButton(onClick = onBack, modifier = Modifier.clip(CircleShape).background(glass)) {
+            Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(R.string.podcast_back), tint = Ink)
         }
         Spacer(Modifier.weight(1f))
-        Row(Modifier.clip(RoundedCornerShape(50)).background(chip), verticalAlignment = Alignment.CenterVertically) {
-            IconButton(onClick = onToggleFollow) {
-                Icon(
-                    if (detail.isFollowing) Icons.Filled.Check else Icons.Filled.Add,
-                    contentDescription = stringResource(if (detail.isFollowing) R.string.podcast_following else R.string.podcast_follow),
-                    tint = Color.White,
-                )
-            }
-            Box {
-                IconButton(onClick = { menuOpen = true }) {
-                    Icon(Icons.Filled.MoreHoriz, contentDescription = stringResource(R.string.podcast_more), tint = Color.White)
+        Column(horizontalAlignment = Alignment.End) {
+            Row(Modifier.clip(RoundedCornerShape(50)).background(glass), verticalAlignment = Alignment.CenterVertically) {
+                IconButton(onClick = onToggleFollow) {
+                    Icon(
+                        if (detail.isFollowing) Icons.Filled.Check else Icons.Filled.Add,
+                        contentDescription = stringResource(if (detail.isFollowing) R.string.podcast_following else R.string.podcast_follow),
+                        tint = Ink,
+                    )
                 }
-                DropdownMenu(expanded = menuOpen, onDismissRequest = { menuOpen = false }) {
-                    DropdownMenuItem(
-                        text = { Text(stringResource(if (detail.isFollowing) R.string.podcast_unfollow else R.string.podcast_follow)) },
-                        leadingIcon = { Icon(if (detail.isFollowing) Icons.Filled.Check else Icons.Filled.Add, contentDescription = null) },
-                        onClick = { menuOpen = false; onToggleFollow() },
-                    )
-                    DropdownMenuItem(
-                        text = { Text(stringResource(R.string.podcast_share)) },
-                        leadingIcon = { Icon(Icons.Outlined.Share, contentDescription = null) },
-                        onClick = { menuOpen = false; onShare(detail.show.title) },
-                    )
+                IconButton(onClick = { menuOpen = true }) {
+                    Icon(Icons.Filled.MoreHoriz, contentDescription = stringResource(R.string.podcast_more), tint = Ink)
+                }
+            }
+            // Anchored under the capsule (the Column's end edge), 8dp below it.
+            Box(Modifier.size(0.dp)) {
+                DropdownMenu(
+                    expanded = menuOpen,
+                    onDismissRequest = { menuOpen = false },
+                    offset = DpOffset(0.dp, 8.dp),
+                    containerColor = glass,
+                    shape = RoundedCornerShape(20.dp),
+                ) {
+                    Row(Modifier.padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                        MenuTile(
+                            icon = if (detail.isFollowing) Icons.Filled.CheckCircle else Icons.Outlined.AddCircle,
+                            label = stringResource(if (detail.isFollowing) R.string.podcast_unfollow else R.string.podcast_follow),
+                            modifier = Modifier.weight(1f),
+                            onClick = { menuOpen = false; onToggleFollow() },
+                        )
+                        MenuTile(
+                            icon = Icons.Outlined.Share,
+                            label = stringResource(R.string.podcast_share),
+                            modifier = Modifier.weight(1f),
+                            onClick = { menuOpen = false; onShare(detail.show.title) },
+                        )
+                    }
                 }
             }
         }
     }
 }
 
+@Composable
+private fun MenuTile(icon: ImageVector, label: String, onClick: () -> Unit, modifier: Modifier = Modifier) {
+    Column(
+        modifier.widthIn(min = 88.dp).clip(RoundedCornerShape(16.dp)).clickable(onClick = onClick).padding(vertical = 12.dp, horizontal = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(6.dp),
+    ) {
+        Icon(icon, contentDescription = null, tint = Ink)
+        Text(label, style = MaterialTheme.typography.labelLarge, color = Ink, textAlign = TextAlign.Center, maxLines = 2)
+    }
+}
+
 /** First follow: offer notifications once. "Enable" asks for POST_NOTIFICATIONS on Android 13+. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun NotifySheet(onDone: () -> Unit) {
+private fun NotifySheet(show: Show, onDone: () -> Unit) {
     val launcher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { onDone() }
-    ModalBottomSheet(onDismissRequest = onDone) {
-        Column(Modifier.fillMaxWidth().padding(horizontal = 24.dp).padding(bottom = 32.dp), horizontalAlignment = Alignment.CenterHorizontally) {
-            Text(stringResource(R.string.podcast_notify_title), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
-            Spacer(Modifier.size(8.dp))
-            Text(stringResource(R.string.podcast_notify_body), style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant, textAlign = TextAlign.Center)
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val screenHeight = LocalConfiguration.current.screenHeightDp.dp
+    ModalBottomSheet(onDismissRequest = onDone, sheetState = sheetState) {
+        Column(
+            Modifier.fillMaxWidth().height(screenHeight * 0.92f).padding(horizontal = 24.dp).padding(bottom = 24.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+        ) {
+            PhoneMock(show, Modifier.weight(0.46f).fillMaxWidth())
             Spacer(Modifier.size(20.dp))
+            Text(
+                stringResource(R.string.podcast_notify_title),
+                style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold),
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.size(8.dp))
+            Text(
+                stringResource(R.string.podcast_notify_body),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+            )
+            Spacer(Modifier.weight(0.1f))
             Button(
                 onClick = {
                     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) launcher.launch(Manifest.permission.POST_NOTIFICATIONS) else onDone()
                 },
-                modifier = Modifier.fillMaxWidth(),
+                modifier = Modifier.fillMaxWidth().height(48.dp),
+                shape = RoundedCornerShape(50),
             ) { Text(stringResource(R.string.podcast_notify_enable)) }
-            TextButton(onClick = onDone, modifier = Modifier.fillMaxWidth()) { Text(stringResource(R.string.podcast_notify_later)) }
+            TextButton(onClick = onDone, modifier = Modifier.fillMaxWidth()) {
+                Text(stringResource(R.string.podcast_notify_later), color = MaterialTheme.colorScheme.primary)
+            }
+            Spacer(Modifier.weight(0.1f))
         }
     }
 }
+
+/** A drawn phone: outline, a notification banner (cover, show title, two skeleton lines), a home bar. */
+@Composable
+private fun PhoneMock(show: Show, modifier: Modifier = Modifier) {
+    val outline = MaterialTheme.colorScheme.outlineVariant
+    val skeleton = MaterialTheme.colorScheme.surfaceVariant
+    Box(modifier, contentAlignment = Alignment.TopCenter) {
+        Box(
+            Modifier
+                .fillMaxHeight()
+                .fillMaxWidth(0.62f)
+                .clip(RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
+                .border(2.dp, outline, RoundedCornerShape(topStart = 32.dp, topEnd = 32.dp))
+                .background(MaterialTheme.colorScheme.surfaceContainerLow),
+        ) {
+            Row(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(start = 10.dp, end = 10.dp, top = 40.dp)
+                    .clip(RoundedCornerShape(16.dp))
+                    .background(MaterialTheme.colorScheme.surface)
+                    .padding(10.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                PodcastCover(show.coverUrl, show.accentColor, Modifier.size(40.dp), corner = 8.dp)
+                Column(verticalArrangement = Arrangement.spacedBy(5.dp)) {
+                    Text(show.title, style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Box(Modifier.fillMaxWidth(0.9f).height(6.dp).clip(RoundedCornerShape(50)).background(skeleton))
+                    Box(Modifier.fillMaxWidth(0.6f).height(6.dp).clip(RoundedCornerShape(50)).background(skeleton))
+                }
+            }
+            Box(
+                Modifier.align(Alignment.BottomCenter).padding(bottom = 10.dp).width(72.dp).height(4.dp).clip(RoundedCornerShape(50)).background(outline),
+            )
+        }
+    }
+}
+
+private val Ink = Color(0xFF171717)

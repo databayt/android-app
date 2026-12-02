@@ -18,6 +18,7 @@ import org.hogwarts.android.feature.podcast.domain.model.Episode
 import org.hogwarts.android.feature.podcast.domain.model.PodcastResult
 import org.hogwarts.android.feature.podcast.domain.model.ShowDetail
 import org.hogwarts.android.feature.podcast.player.PodcastPlayerController
+import org.hogwarts.android.feature.podcast.ui.PodcastFormat
 import javax.inject.Inject
 
 data class PodcastShowUiState(
@@ -81,10 +82,10 @@ class PodcastShowViewModel @Inject constructor(
     fun play(episode: Episode) = player.load(episode, play = true)
 
     /** The web page of the show: `https://<school>.balqalam.com/<lang>/podcast/<id>`. */
-    fun shareUrl(lang: String): String {
-        val host = if (brand.school.isBlank()) "balqalam.com" else "${brand.school}.balqalam.com"
-        return "https://$host/$lang/podcast/$showId"
-    }
+    fun shareUrl(lang: String): String = PodcastFormat.webUrl(brand.school, lang, showId)
+
+    /** The web page of an episode: `https://<school>.balqalam.com/<lang>/podcast/episode/<id>`. */
+    fun episodeUrl(lang: String, episodeId: String): String = PodcastFormat.webUrl(brand.school, lang, "episode/$episodeId")
 
     fun playLatest() = _uiState.value.detail?.episodes?.firstOrNull()?.let(::play)
 

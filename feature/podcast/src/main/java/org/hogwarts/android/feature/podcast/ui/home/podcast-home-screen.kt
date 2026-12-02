@@ -37,6 +37,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.platform.LocalResources
@@ -54,6 +56,7 @@ import org.hogwarts.android.feature.podcast.ui.components.DurationPill
 import org.hogwarts.android.feature.podcast.ui.components.EpisodeRow
 import org.hogwarts.android.feature.podcast.ui.components.PodcastCover
 import org.hogwarts.android.feature.podcast.ui.components.ShowTile
+import org.hogwarts.android.feature.podcast.ui.components.shareEpisodeText
 import org.hogwarts.android.feature.podcast.ui.player.PodcastMiniPlayer
 
 @Composable
@@ -64,12 +67,15 @@ fun PodcastHomeScreen(
     viewModel: PodcastHomeViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val lang = if (LocalConfiguration.current.locales[0].language == "ar") "ar" else "en"
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         PodcastHomeContent(
             state = state,
             onOpenShow = onOpenShow,
             onOpenLibrary = onOpenLibrary,
             onPlay = viewModel::play,
+            onShare = { episode -> shareEpisodeText(context, episode, viewModel.episodeUrl(lang, episode.id)) },
             onRetry = viewModel::load,
         )
         PodcastMiniPlayer(onOpenPlayer = onOpenPlayer, modifier = Modifier.align(Alignment.BottomCenter))
@@ -84,6 +90,7 @@ fun PodcastHomeContent(
     onOpenShow: (String) -> Unit,
     onOpenLibrary: () -> Unit,
     onPlay: (Episode) -> Unit,
+    onShare: (Episode) -> Unit,
     onRetry: () -> Unit,
 ) {
     val home = state.home
@@ -107,7 +114,7 @@ fun PodcastHomeContent(
             home.upNext == null && home.shows.isEmpty() && home.latest.isEmpty() -> item {
                 Text(stringResource(R.string.podcast_empty), modifier = Modifier.padding(24.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
-            else -> homeSections(home, onOpenShow, onPlay)
+            else -> homeSections(home, onOpenShow, onPlay, onShare)
         }
     }
 }
@@ -117,6 +124,7 @@ private fun androidx.compose.foundation.lazy.LazyListScope.homeSections(
     home: PodcastHome,
     onOpenShow: (String) -> Unit,
     onPlay: (Episode) -> Unit,
+    onShare: (Episode) -> Unit,
 ) {
     home.upNext?.let { episode ->
         item { SectionTitle(stringResource(R.string.podcast_up_next)) }
@@ -147,7 +155,13 @@ private fun androidx.compose.foundation.lazy.LazyListScope.homeSections(
     if (home.latest.isNotEmpty()) {
         item { SectionTitle(stringResource(R.string.podcast_latest_episodes)) }
         items(home.latest, key = { it.id }) { episode ->
-            EpisodeRow(episode, onPlay = { onPlay(episode) }, showShowTitle = true)
+            EpisodeRow(
+                episode,
+                onPlay = { onPlay(episode) },
+                onShare = { onShare(episode) },
+                onOpenShow = { onOpenShow(episode.showId) },
+                showShowTitle = true,
+            )
         }
     }
 }

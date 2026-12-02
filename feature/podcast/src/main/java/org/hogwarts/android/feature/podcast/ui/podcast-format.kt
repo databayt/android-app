@@ -71,6 +71,12 @@ internal object PodcastFormat {
         return (if (h > 0) "$h:" else "") + "$mm:${s.toString().padStart(2, '0')}"
     }
 
+    /** `https://<school>.balqalam.com/<lang>/podcast/<path>`; the bare host when no school is set. */
+    fun webUrl(school: String, lang: String, path: String): String {
+        val host = if (school.isBlank()) "balqalam.com" else "$school.balqalam.com"
+        return "https://$host/$lang/podcast/$path"
+    }
+
     /** The show's `#rrggbb` accent; a calm brown when the server sent nothing usable. */
     fun accent(hex: String): Color =
         runCatching { Color(hex.toColorInt()) }.getOrDefault(Color(0xFF6B4A2F))

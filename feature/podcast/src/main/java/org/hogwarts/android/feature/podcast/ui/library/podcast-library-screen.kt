@@ -22,6 +22,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -31,6 +33,7 @@ import org.hogwarts.android.feature.podcast.R
 import org.hogwarts.android.feature.podcast.domain.model.Episode
 import org.hogwarts.android.feature.podcast.ui.components.EpisodeRow
 import org.hogwarts.android.feature.podcast.ui.components.ShowTile
+import org.hogwarts.android.feature.podcast.ui.components.shareEpisodeText
 import org.hogwarts.android.feature.podcast.ui.home.ErrorBlock
 import org.hogwarts.android.feature.podcast.ui.player.PodcastMiniPlayer
 
@@ -42,8 +45,17 @@ fun PodcastLibraryScreen(
     viewModel: PodcastLibraryViewModel = hiltViewModel(),
 ) {
     val state by viewModel.uiState.collectAsStateWithLifecycle()
+    val context = LocalContext.current
+    val lang = if (LocalConfiguration.current.locales[0].language == "ar") "ar" else "en"
     Box(Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
-        PodcastLibraryContent(state, onBack, onOpenShow, viewModel::play, viewModel::load)
+        PodcastLibraryContent(
+            state,
+            onBack,
+            onOpenShow,
+            viewModel::play,
+            { episode -> shareEpisodeText(context, episode, viewModel.episodeUrl(lang, episode.id)) },
+            viewModel::load,
+        )
         PodcastMiniPlayer(onOpenPlayer = onOpenPlayer, modifier = Modifier.align(Alignment.BottomCenter))
     }
 }
@@ -55,6 +67,7 @@ fun PodcastLibraryContent(
     onBack: () -> Unit,
     onOpenShow: (String) -> Unit,
     onPlay: (Episode) -> Unit,
+    onShare: (Episode) -> Unit,
     onRetry: () -> Unit,
 ) {
     val library = state.library
@@ -74,7 +87,7 @@ fun PodcastLibraryContent(
             else -> {
                 if (library.inProgress.isNotEmpty()) {
                     item { LibraryTitle(stringResource(R.string.podcast_library_in_progress)) }
-                    items(library.inProgress, key = { it.id }) { EpisodeRow(it, onPlay = { onPlay(it) }, showShowTitle = true) }
+                    items(library.inProgress, key = { it.id }) { EpisodeRow(it, onPlay = { onPlay(it) }, onShare = { onShare(it) }, onOpenShow = { onOpenShow(it.showId) }, showShowTitle = true) }
                 }
                 if (library.shows.isNotEmpty()) {
                     item { LibraryTitle(stringResource(R.string.podcast_library_shows)) }
