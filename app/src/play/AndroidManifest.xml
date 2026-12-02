@@ -13,7 +13,22 @@
         android:name="android.permission.ENFORCE_UPDATE_OWNERSHIP"
         tools:node="remove" />
 
+    <!--
+        Families policy: students under 13 use this app, so the Play build never reads the
+        advertising ID. Firebase Analytics merges AD_ID in; remove it and switch off ad-ID
+        collection so Analytics stays on without it.
+    -->
+    <uses-permission
+        android:name="com.google.android.gms.permission.AD_ID"
+        tools:node="remove" />
+
     <application>
+        <meta-data
+            android:name="google_analytics_adid_collection_enabled"
+            android:value="false" />
+        <meta-data
+            android:name="google_analytics_default_allow_ad_personalization_signals"
+            android:value="false" />
         <receiver
             android:name="org.hogwarts.android.update.UpdateInstallReceiver"
             tools:node="remove" />
