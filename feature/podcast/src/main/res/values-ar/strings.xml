@@ -1,0 +1,63 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="podcast_title">الإذاعة</string>
+    <string name="podcast_up_next">التالي</string>
+    <string name="podcast_shows">البرامج</string>
+    <string name="podcast_latest_episodes">أحدث الحلقات</string>
+    <string name="podcast_library">المكتبة</string>
+    <string name="podcast_library_shows">البرامج التي تتابعها</string>
+    <string name="podcast_library_in_progress">واصل الاستماع</string>
+    <string name="podcast_library_empty">تابع برنامجًا لتجده هنا.</string>
+    <string name="podcast_episodes">الحلقات</string>
+    <string name="podcast_empty">لا يوجد شيء في الإذاعة بعد.</string>
+    <string name="podcast_error">تعذر تحميل الإذاعة.</string>
+    <string name="podcast_retry">حاول مرة أخرى</string>
+    <string name="podcast_back">رجوع</string>
+    <string name="podcast_latest_episode">أحدث حلقة</string>
+    <string name="podcast_follow">متابعة</string>
+    <string name="podcast_following">تتابعه</string>
+    <string name="podcast_unfollow">إلغاء المتابعة</string>
+    <string name="podcast_share">مشاركة</string>
+    <string name="podcast_more">المزيد</string>
+    <string name="podcast_episode_count">%1$s حلقة</string>
+    <string name="podcast_play">تشغيل</string>
+    <string name="podcast_pause">إيقاف مؤقت</string>
+    <string name="podcast_back_15">رجوع ١٥ ثانية</string>
+    <string name="podcast_forward_30">تقديم ٣٠ ثانية</string>
+    <string name="podcast_close">إغلاق</string>
+    <string name="podcast_speed">السرعة %1$s</string>
+    <string name="podcast_now_playing">قيد التشغيل</string>
+    <string name="podcast_hours_short">س</string>
+    <string name="podcast_minutes_short">د</string>
+    <string name="podcast_seconds_short">ث</string>
+    <string name="podcast_ago_now">الآن</string>
+    <string name="podcast_notify_title">اعرف بالحلقات الجديدة</string>
+    <string name="podcast_notify_body">سنخبرك عندما ينشر برنامج تتابعه حلقة جديدة.</string>
+    <string name="podcast_notify_enable">تفعيل</string>
+    <string name="podcast_notify_later">ليس الآن</string>
+    <string name="podcast_channel_name">تشغيل الإذاعة</string>
+    <plurals name="podcast_ago_minutes">
+        <item quantity="zero">منذ %1$s دقيقة</item>
+        <item quantity="one">منذ دقيقة</item>
+        <item quantity="two">منذ دقيقتين</item>
+        <item quantity="few">منذ %1$s دقائق</item>
+        <item quantity="many">منذ %1$s دقيقة</item>
+        <item quantity="other">منذ %1$s دقيقة</item>
+    </plurals>
+    <plurals name="podcast_ago_hours">
+        <item quantity="zero">منذ %1$s ساعة</item>
+        <item quantity="one">منذ ساعة</item>
+        <item quantity="two">منذ ساعتين</item>
+        <item quantity="few">منذ %1$s ساعات</item>
+        <item quantity="many">منذ %1$s ساعة</item>
+        <item quantity="other">منذ %1$s ساعة</item>
+    </plurals>
+    <plurals name="podcast_ago_days">
+        <item quantity="zero">منذ %1$s يوم</item>
+        <item quantity="one">منذ يوم</item>
+        <item quantity="two">منذ يومين</item>
+        <item quantity="few">منذ %1$s أيام</item>
+        <item quantity="many">منذ %1$s يومًا</item>
+        <item quantity="other">منذ %1$s يوم</item>
+    </plurals>
+</resources>

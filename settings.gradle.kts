@@ -64,6 +64,7 @@ include(":feature:lessons")
 include(":feature:live")
 include(":feature:admin")
 include(":feature:idcard")
+include(":feature:podcast")
 
 // New core modules
 include(":core:sync")

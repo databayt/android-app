@@ -1,0 +1,51 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="podcast_title">Radio</string>
+    <string name="podcast_up_next">Up Next</string>
+    <string name="podcast_shows">Shows</string>
+    <string name="podcast_latest_episodes">Latest episodes</string>
+    <string name="podcast_library">Library</string>
+    <string name="podcast_library_shows">Followed shows</string>
+    <string name="podcast_library_in_progress">Continue listening</string>
+    <string name="podcast_library_empty">Follow a show to find it here.</string>
+    <string name="podcast_episodes">Episodes</string>
+    <string name="podcast_empty">Nothing on the radio yet.</string>
+    <string name="podcast_error">Could not load the radio.</string>
+    <string name="podcast_retry">Try again</string>
+    <string name="podcast_back">Back</string>
+    <string name="podcast_latest_episode">Latest Episode</string>
+    <string name="podcast_follow">Follow</string>
+    <string name="podcast_following">Following</string>
+    <string name="podcast_unfollow">Unfollow</string>
+    <string name="podcast_share">Share</string>
+    <string name="podcast_more">More</string>
+    <string name="podcast_episode_count">%1$s episodes</string>
+    <string name="podcast_play">Play</string>
+    <string name="podcast_pause">Pause</string>
+    <string name="podcast_back_15">Back 15 seconds</string>
+    <string name="podcast_forward_30">Forward 30 seconds</string>
+    <string name="podcast_close">Close</string>
+    <string name="podcast_speed">Speed %1$s</string>
+    <string name="podcast_now_playing">Now playing</string>
+    <string name="podcast_hours_short">h</string>
+    <string name="podcast_minutes_short">m</string>
+    <string name="podcast_seconds_short">s</string>
+    <string name="podcast_ago_now">Just now</string>
+    <string name="podcast_notify_title">Get notified about new episodes</string>
+    <string name="podcast_notify_body">We will tell you when a show you follow publishes.</string>
+    <string name="podcast_notify_enable">Enable</string>
+    <string name="podcast_notify_later">Not now</string>
+    <string name="podcast_channel_name">Radio playback</string>
+    <plurals name="podcast_ago_minutes">
+        <item quantity="one">%1$s min ago</item>
+        <item quantity="other">%1$s min ago</item>
+    </plurals>
+    <plurals name="podcast_ago_hours">
+        <item quantity="one">%1$sh ago</item>
+        <item quantity="other">%1$sh ago</item>
+    </plurals>
+    <plurals name="podcast_ago_days">
+        <item quantity="one">%1$s day ago</item>
+        <item quantity="other">%1$s days ago</item>
+    </plurals>
+</resources>
