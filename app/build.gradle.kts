@@ -351,6 +351,7 @@ dependencies {
     implementation(project(":feature:admin"))
     implementation(project(":feature:idcard"))
     implementation(project(":feature:podcast"))
+    implementation(project(":feature:magazine"))
 
     // New core modules
     implementation(project(":core:sync"))

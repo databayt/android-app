@@ -65,6 +65,7 @@ include(":feature:live")
 include(":feature:admin")
 include(":feature:idcard")
 include(":feature:podcast")
+include(":feature:magazine")
 
 // New core modules
 include(":core:sync")

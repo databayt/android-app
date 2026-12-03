@@ -1,0 +1,41 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="magazine_title">Magazine</string>
+    <string name="magazine_latest">Latest issue</string>
+    <string name="magazine_archive">Archive</string>
+    <string name="magazine_issue_number">Issue %1$s</string>
+    <string name="magazine_read">Read the issue</string>
+    <string name="magazine_continue">Continue reading</string>
+    <string name="magazine_unread">Not opened yet</string>
+    <string name="magazine_empty">No issues yet. When your school publishes one, it will appear here.</string>
+    <string name="magazine_error">Could not load the magazine.</string>
+    <string name="magazine_retry">Try again</string>
+    <string name="magazine_back">Back</string>
+    <string name="magazine_stats_pages">Fun pages</string>
+    <string name="magazine_stats_games">Brain games</string>
+    <string name="magazine_stats_sections">Sections</string>
+    <string name="magazine_explore">Explore the issue</string>
+    <string name="magazine_view_page">View page</string>
+    <string name="magazine_page_label">Page %1$s</string>
+    <string name="magazine_game">Game</string>
+    <string name="magazine_letter">Editor\'s letter</string>
+    <string name="magazine_share">Share</string>
+    <string name="magazine_download_pdf">Download PDF</string>
+    <string name="magazine_close">Close</string>
+    <string name="magazine_page_of">%1$s / %2$s</string>
+    <string name="magazine_no_image">No image for this page</string>
+    <string name="magazine_image_failed">Could not load this page</string>
+    <string name="magazine_ago_now">Just now</string>
+    <plurals name="magazine_ago_minutes">
+        <item quantity="one">%1$s min ago</item>
+        <item quantity="other">%1$s min ago</item>
+    </plurals>
+    <plurals name="magazine_ago_hours">
+        <item quantity="one">%1$sh ago</item>
+        <item quantity="other">%1$sh ago</item>
+    </plurals>
+    <plurals name="magazine_ago_days">
+        <item quantity="one">%1$s day ago</item>
+        <item quantity="other">%1$s days ago</item>
+    </plurals>
+</resources>

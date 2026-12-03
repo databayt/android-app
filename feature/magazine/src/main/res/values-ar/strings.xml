@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="magazine_title">المجلة</string>
+    <string name="magazine_latest">آخر الأعداد</string>
+    <string name="magazine_archive">الأرشيف</string>
+    <string name="magazine_issue_number">العدد %1$s</string>
+    <string name="magazine_read">اقرأ العدد</string>
+    <string name="magazine_continue">تابع القراءة</string>
+    <string name="magazine_unread">لم يُفتح بعد</string>
+    <string name="magazine_empty">لا توجد أعداد بعد. عندما تنشر مدرستك عددًا سيظهر هنا.</string>
+    <string name="magazine_error">تعذّر تحميل المجلة.</string>
+    <string name="magazine_retry">حاول مرة أخرى</string>
+    <string name="magazine_back">رجوع</string>
+    <string name="magazine_stats_pages">صفحات ممتعة</string>
+    <string name="magazine_stats_games">ألعاب ذكاء</string>
+    <string name="magazine_stats_sections">أقسام</string>
+    <string name="magazine_explore">استكشف العدد</string>
+    <string name="magazine_view_page">عرض الصفحة</string>
+    <string name="magazine_page_label">الصفحة %1$s</string>
+    <string name="magazine_game">لعبة</string>
+    <string name="magazine_letter">رسالة العدد</string>
+    <string name="magazine_share">مشاركة</string>
+    <string name="magazine_download_pdf">تحميل PDF</string>
+    <string name="magazine_close">إغلاق</string>
+    <string name="magazine_page_of">%1$s / %2$s</string>
+    <string name="magazine_no_image">لا توجد صورة لهذه الصفحة</string>
+    <string name="magazine_image_failed">تعذّر تحميل هذه الصفحة</string>
+    <string name="magazine_ago_now">الآن</string>
+    <plurals name="magazine_ago_minutes">
+        <item quantity="zero">منذ %1$s دقيقة</item>
+        <item quantity="one">منذ دقيقة</item>
+        <item quantity="two">منذ دقيقتين</item>
+        <item quantity="few">منذ %1$s دقائق</item>
+        <item quantity="many">منذ %1$s دقيقة</item>
+        <item quantity="other">منذ %1$s دقيقة</item>
+    </plurals>
+    <plurals name="magazine_ago_hours">
+        <item quantity="zero">منذ %1$s ساعة</item>
+        <item quantity="one">منذ ساعة</item>
+        <item quantity="two">منذ ساعتين</item>
+        <item quantity="few">منذ %1$s ساعات</item>
+        <item quantity="many">منذ %1$s ساعة</item>
+        <item quantity="other">منذ %1$s ساعة</item>
+    </plurals>
+    <plurals name="magazine_ago_days">
+        <item quantity="zero">منذ %1$s يوم</item>
+        <item quantity="one">منذ يوم</item>
+        <item quantity="two">منذ يومين</item>
+        <item quantity="few">منذ %1$s أيام</item>
+        <item quantity="many">منذ %1$s يومًا</item>
+        <item quantity="other">منذ %1$s يوم</item>
+    </plurals>
+</resources>
